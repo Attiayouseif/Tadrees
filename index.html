@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Al-Fusha: Arabic Language Academy</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configure Tailwind to use Inter font and custom colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-blue': '#1D4ED8', // Blue-700
+                        'accent-teal': '#0D9488', // Teal-600
+                        'bg-light': '#F9FAFB', // Gray-50
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        arabic: ['Amiri', 'serif'] // A classical Arabic font placeholder (will use system if not available)
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom styles for professional look and feel */
+        .card {
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.15);
+        }
+        /* Style for the Arabic text direction */
+        .arabic-text {
+            font-family: 'arabic', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 2.0;
+        }
+    </style>
+</head>
+<body class="bg-bg-light min-h-screen font-sans">
+
+    <!-- Header & Navigation -->
+    <header class="bg-primary-blue text-white shadow-lg sticky top-0 z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row justify-between items-center">
+            <h1 class="text-3xl font-extrabold tracking-tight mb-2 md:mb-0">
+                Al-Fusha <span class="text-accent-teal text-xl">Arabic Academy</span>
+            </h1>
+            <nav id="main-nav" class="flex space-x-4">
+                <button onclick="changeView('home')" class="py-2 px-3 rounded-lg hover:bg-primary-blue/80 transition duration-150">Home</button>
+                <button onclick="changeView('about')" class="py-2 px-3 rounded-lg hover:bg-primary-blue/80 transition duration-150">About</button>
+                <button onclick="changeView('contact')" class="py-2 px-3 rounded-lg hover:bg-primary-blue/80 transition duration-150">Contact</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div id="app-container">
+            <!-- Content will be rendered here by JavaScript -->
+        </div>
+    </main>
+
+    <!-- Simple Footer -->
+    <footer class="bg-gray-800 text-white p-4 mt-12">
+        <div class="max-w-7xl mx-auto text-center text-sm">
+            &copy; 2024 Al-Fusha Academy. Learning Arabic, Step by Step.
+        </div>
+    </footer>
+
+    <script>
+        // --- State Management ---
+        const appState = {
+            currentView: 'home', // 'home', 'level', 'about', 'contact'
+            currentLevel: null, // 'novice', 'intermediate', 'advanced'
+            currentSubPage: 'lessons', // 'lessons', 'vocabulary', 'exam'
+            examScore: 0,
+            examSubmitted: false
+        };
+
+        const content = {
+            novice: {
+                title: 'Novice Level (A1/A2)',
+                description: 'Start your journey here! Learn the alphabet, basic greetings, and simple sentence structures.',
+                lessons: [
+                    { title: 'Lesson 1: The Arabic Alphabet', body: 'Learn the 28 letters and their sounds. Focus on connection and initial/medial/final forms.' },
+                    { title: 'Lesson 2: Greetings and Introductions', body: 'Essential phrases: مرحباً (Marhaban - Hello), كيف حالك؟ (Kayfa Haaluka? - How are you?).' },
+                    { title: 'Lesson 3: Basic Vocabulary (Nouns)', body: 'Words for everyday objects: كتاب (Kitaab - Book), بيت (Bayt - House).' }
+                ],
+                exams: [
+                    { id: 1, question: 'What is the Arabic word for "Hello"? (مرحبا)', options: ['أهلاً', 'مرحباً', 'شكراً'], answer: 'مرحباً' },
+                    { id: 2, question: 'Which letter comes after ب (Baa)?', options: ['ت', 'أ', 'ج'], answer: 'ت' },
+                    { id: 3, question: 'Translate "House" into Arabic (from: Bayt)', options: ['سيارة', 'بيت', 'قلم'], answer: 'بيت' },
+                ]
+            },
+            intermediate: {
+                title: 'Intermediate Level (B1/B2)',
+                description: 'Build on your foundation. Focus on verb conjugations, possessives, and dialogue construction.',
+                lessons: [
+                    { title: 'Lesson 1: Past Tense Conjugation', body: 'The three-letter root system and forming the past tense (Fa’ala).' },
+                    { title: 'Lesson 2: Idaafa (Possession) Structure', body: 'Constructing possessive phrases (e.g., The door of the house).' },
+                    { title: 'Lesson 3: Daily Conversation Practice', body: 'Discussing weather, travel, and future plans using longer sentences.' }
+                ],
+                exams: [
+                    { id: 1, question: 'What is the root verb for "he wrote"? (كتب)', options: ['يكتب', 'أكتب', 'كَتَبَ'], answer: 'كَتَبَ' },
+                    { id: 2, question: 'How is "The teacher\'s pen" expressed in Idaafa (Possession)?', options: ['قلم المعلم', 'قلم و معلم', 'القلم المعلم'], answer: 'قلم المعلم' },
+                    { id: 3, question: 'What is the plural of "كتاب" (Kitaab - Book)?', options: ['كتب', 'كتابات', 'كاتبون'], answer: 'كتب' },
+                ]
+            },
+            advanced: {
+                title: 'Advanced Level (C1/C2)',
+                description: 'Achieve fluency. Dive into complex grammatical concepts, literature, and formal media analysis.',
+                lessons: [
+                    { title: 'Lesson 1: Advanced Grammar: Conditional Sentences', body: 'Using particles like لو (law) and إذا (idhaa) for complex conditionals.' },
+                    { title: 'Lesson 2: Arabic Literature Analysis', body: 'Reading and analyzing excerpts from modern and classical Arabic prose and poetry.' },
+                    { title: 'Lesson 3: Formal Speech and Media', body: 'Understanding political speeches and formal news broadcasts (Fus-ha).' }
+                ],
+                exams: [
+                    { id: 1, question: 'Which term describes a non-fully inflected word (ممنوع من الصرف)?', options: ['المبني', 'المعرب', 'الممنوع من الصرف'], answer: 'الممنوع من الصرف' },
+                    { id: 2, question: 'Which famous Arab poet wrote "The Prophet"?', options: ['نزار قباني', 'أبو الطيب المتنبي', 'جبران خليل جبران'], answer: 'جبران خليل جبران' },
+                    { id: 3, question: 'Translate: "If you had come, I would have welcomed you."', options: ['لو أتيت لرحبت بك', 'إن تأتي أرحب بك', 'تأتي وترحب'], answer: 'لو أتيت لرحبت بك' },
+                ]
+            }
+        };
+
+        const appContainer = document.getElementById('app-container');
+
+        // --- View Rendering Functions ---
+
+        function renderHome() {
+            return `
+                <section class="text-center py-16 bg-white rounded-xl shadow-xl mb-12">
+                    <h2 class="text-5xl font-extrabold text-primary-blue mb-4">Master the Language of the Quran</h2>
+                    <p class="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
+                        Al-Fusha provides structured lessons from foundational grammar to advanced literature analysis.
+                    </p>
+                    <div class="flex flex-col md:flex-row justify-center space-y-4 md:space-y-0 md:space-x-6">
+                        ${renderLevelCard('novice', 'Novice (A1/A2)', 'Start with the basics: alphabet and greetings.', 'bg-green-100 border-green-500 text-green-700')}
+                        ${renderLevelCard('intermediate', 'Intermediate (B1/B2)', 'Deepen your knowledge: verb tenses and complex structures.', 'bg-yellow-100 border-yellow-500 text-yellow-700')}
+                        ${renderLevelCard('advanced', 'Advanced (C1/C2)', 'Achieve fluency: literature, media, and formal speech.', 'bg-red-100 border-red-500 text-red-700')}
+                    </div>
+                </section>
+            `;
+        }
+
+        function renderLevelCard(levelKey, title, description, colors) {
+            return `
+                <div class="card p-6 rounded-xl border-b-4 ${colors} w-full md:w-1/3 cursor-pointer" onclick="selectLevel('${levelKey}')">
+                    <h3 class="text-2xl font-bold mb-2">${title}</h3>
+                    <p class="text-sm">${description}</p>
+                    <button class="mt-4 text-primary-blue font-semibold hover:underline">Start Learning &rarr;</button>
+                </div>
+            `;
+        }
+
+        function renderLevelView() {
+            const level = appState.currentLevel;
+            const levelContent = content[level];
+            const currentSubPage = appState.currentSubPage;
+
+            if (!levelContent) return renderHome(); // Fallback
+
+            return `
+                <button onclick="changeView('home')" class="text-primary-blue hover:underline mb-6 flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    </svg>
+                    Back to Levels
+                </button>
+                <div class="bg-white p-6 md:p-10 rounded-xl shadow-xl">
+                    <h2 class="text-4xl font-bold text-accent-teal mb-2 capitalize">${levelContent.title}</h2>
+                    <p class="text-gray-600 mb-6">${levelContent.description}</p>
+
+                    <!-- Sub-Page Navigation (Simulating Sub-Pages) -->
+                    <div class="border-b border-gray-200 mb-8">
+                        <nav class="-mb-px flex space-x-8">
+                            ${renderSubPageTab('lessons', 'Lessons & Grammar')}
+                            ${renderSubPageTab('vocabulary', 'Core Vocabulary')}
+                            ${renderSubPageTab('exam', 'Take the Exam')}
+                        </nav>
+                    </div>
+
+                    <!-- Sub-Page Content Area -->
+                    <div id="sub-page-content">
+                        ${currentSubPage === 'lessons' ? renderLessons(levelContent.lessons) :
+                           currentSubPage === 'vocabulary' ? renderVocabulary(level) :
+                           currentSubPage === 'exam' ? renderExam(levelContent.exams) : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSubPageTab(pageKey, title) {
+            const isActive = appState.currentSubPage === pageKey;
+            const activeClasses = 'border-accent-teal text-accent-teal font-semibold';
+            const inactiveClasses = 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300';
+            return `
+                <button onclick="changeSubPage('${pageKey}')"
+                    class="whitespace-nowrap py-3 px-1 border-b-2 text-sm transition duration-150 ease-in-out
+                    ${isActive ? activeClasses : inactiveClasses}">
+                    ${title}
+                </button>
+            `;
+        }
+
+        // Content for Lessons Sub-Page
+        function renderLessons(lessons) {
+            return `
+                <div class="space-y-6">
+                    <h3 class="text-2xl font-semibold text-gray-800 border-b pb-2">Structured Lessons</h3>
+                    ${lessons.map((lesson, index) => `
+                        <div class="border p-4 rounded-lg bg-bg-light shadow-sm">
+                            <h4 class="text-xl font-bold text-primary-blue mb-2">${lesson.title}</h4>
+                            <p class="text-gray-700">${lesson.body}</p>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        // Content for Vocabulary Sub-Page
+        function renderVocabulary(level) {
+            const vocabData = {
+                novice: [
+                    { ar: 'كتاب', en: 'Book', tr: 'Kitaab' },
+                    { ar: 'قلم', en: 'Pen', tr: 'Qalam' },
+                    { ar: 'ماء', en: 'Water', tr: 'Maa\'a' },
+                    { ar: 'أنا', en: 'I', tr: 'Anaa' }
+                ],
+                intermediate: [
+                    { ar: 'سافر', en: 'He traveled', tr: 'Saafara' },
+                    { ar: 'مكتبة', en: 'Library', tr: 'Maktaba' },
+                    { ar: 'جميل', en: 'Beautiful', tr: 'Jameel' },
+                    { ar: 'متى', en: 'When?', tr: 'Mataa' }
+                ],
+                advanced: [
+                    { ar: 'حضارة', en: 'Civilization', tr: 'Hadhara' },
+                    { ar: 'اقتصاد', en: 'Economy', tr: 'Iqtisaad' },
+                    { ar: 'استراتيجية', en: 'Strategy', tr: 'Istiraatiijiyya' },
+                    { ar: 'تطوير', en: 'Development', tr: 'Tatweer' }
+                ]
+            }[level] || [];
+
+            return `
+                <div class="space-y-4">
+                    <h3 class="text-2xl font-semibold text-gray-800 border-b pb-2">Essential Vocabulary</h3>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead>
+                                <tr class="bg-gray-50">
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Arabic Word</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Transliteration</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">English Meaning</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                ${vocabData.map(item => `
+                                    <tr>
+                                        <td dir="rtl" class="px-6 py-4 whitespace-nowrap text-lg font-bold arabic-text">${item.ar}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${item.tr}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${item.en}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Content for Exam Sub-Page
+        function renderExam(questions) {
+            const isSubmitted = appState.examSubmitted;
+            const level = appState.currentLevel;
+
+            let resultSection = '';
+            if (isSubmitted) {
+                const score = appState.examScore;
+                const total = questions.length;
+                const percentage = Math.round((score / total) * 100);
+                const message = percentage >= 70 ? 'Congratulations! You passed the exam.' : 'Keep studying! You can do better next time.';
+                const resultColor = percentage >= 70 ? 'bg-green-500' : 'bg-red-500';
+
+                resultSection = `
+                    <div class="p-4 rounded-lg text-white font-bold text-center ${resultColor} mb-6">
+                        <p class="text-2xl">${message}</p>
+                        <p class="text-xl mt-2">Your Score: ${score} / ${total} (${percentage}%)</p>
+                        <button onclick="resetExam()" class="mt-4 bg-white text-primary-blue py-2 px-4 rounded hover:bg-gray-100 transition">Retake Exam</button>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="space-y-6">
+                    <h3 class="text-2xl font-semibold text-gray-800 border-b pb-2">Level ${level.toUpperCase()} Examination</h3>
+                    <p class="text-gray-600">Test your knowledge. Select the correct answer for each question.</p>
+                    ${resultSection}
+
+                    <form id="exam-form" class="space-y-8" onsubmit="submitExam(event)">
+                        ${questions.map((q, qIndex) => `
+                            <div class="p-4 border rounded-lg bg-gray-50 shadow-sm">
+                                <p class="font-bold mb-3 text-lg text-primary-blue">Q${qIndex + 1}: ${q.question}</p>
+                                <div class="space-y-2">
+                                    ${q.options.map((option, oIndex) => `
+                                        <label class="flex items-center space-x-3 cursor-pointer p-2 rounded hover:bg-white">
+                                            <input type="radio" name="q${q.id}" value="${option}" class="form-radio h-5 w-5 text-accent-teal" required ${isSubmitted ? 'disabled' : ''}>
+                                            <span class="text-gray-700 ${option === q.answer && isSubmitted ? 'font-bold text-green-700' : ''} ${option !== q.answer && isSubmitted && document.querySelector('input[name="q' + q.id + '"]:checked')?.value === option ? 'font-bold text-red-700 line-through' : ''}">${option}</span>
+                                        </label>
+                                    `).join('')}
+                                    ${isSubmitted ? `<p class="text-sm mt-2 text-green-600 font-medium">Correct Answer: ${q.answer}</p>` : ''}
+                                </div>
+                            </div>
+                        `).join('')}
+                        <button type="submit" ${isSubmitted ? 'disabled' : ''} class="w-full py-3 bg-accent-teal text-white font-bold rounded-lg hover:bg-accent-teal/80 transition disabled:opacity-50">
+                            ${isSubmitted ? 'Exam Submitted' : 'Submit Exam'}
+                        </button>
+                    </form>
+                </div>
+            `;
+        }
+
+        function renderOtherView(title, bodyHtml) {
+            return `
+                <div class="bg-white p-6 md:p-10 rounded-xl shadow-xl">
+                    <h2 class="text-4xl font-bold text-primary-blue mb-4">${title}</h2>
+                    <div class="text-gray-700 space-y-4">
+                        ${bodyHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- Controller Functions (State Mutators) ---
+
+        function changeView(view) {
+            appState.currentView = view;
+            appState.currentLevel = view === 'level' ? appState.currentLevel : null; // Reset level if leaving level view
+            appState.currentSubPage = 'lessons'; // Default to lessons
+            appState.examSubmitted = false;
+            appState.examScore = 0;
+            renderApp();
+        }
+
+        function selectLevel(levelKey) {
+            appState.currentLevel = levelKey;
+            appState.currentView = 'level';
+            appState.currentSubPage = 'lessons';
+            appState.examSubmitted = false;
+            appState.examScore = 0;
+            renderApp();
+        }
+
+        function changeSubPage(subPage) {
+            appState.currentSubPage = subPage;
+            appState.examSubmitted = false;
+            appState.examScore = 0;
+            renderApp();
+        }
+
+        function resetExam() {
+            appState.examSubmitted = false;
+            appState.examScore = 0;
+            renderApp();
+        }
+
+        function submitExam(event) {
+            event.preventDefault();
+
+            if (appState.examSubmitted) return;
+
+            const level = appState.currentLevel;
+            const questions = content[level].exams;
+            let score = 0;
+
+            questions.forEach(q => {
+                const formElement = event.target;
+                const selectedOption = formElement.querySelector(`input[name="q${q.id}"]:checked`);
+                if (selectedOption && selectedOption.value === q.answer) {
+                    score++;
+                }
+            });
+
+            appState.examScore = score;
+            appState.examSubmitted = true;
+            renderApp(); // Re-render the exam view to show results
+        }
+
+        // --- Main Render Function ---
+
+        function renderApp() {
+            let html = '';
+            switch (appState.currentView) {
+                case 'home':
+                    html = renderHome();
+                    break;
+                case 'level':
+                    html = renderLevelView();
+                    break;
+                case 'about':
+                    html = renderOtherView('About Al-Fusha Academy', `
+                        <p>Our mission is to make the beautiful and complex Arabic language accessible to everyone, regardless of their background.</p>
+                        <p>We focus on Modern Standard Arabic (MSA), providing a structured curriculum designed by linguists.</p>
+                        <p class="font-bold mt-4">نحن نسعى لتعليم اللغة العربية بأفضل الطرق.</p>
+                    `);
+                    break;
+                case 'contact':
+                    html = renderOtherView('Contact Us', `
+                        <p>Have questions about enrollment or curriculum? We're here to help.</p>
+                        <ul class="list-disc list-inside ml-4 space-y-1">
+                            <li>Email: support@alfusha.edu</li>
+                            <li>Phone: +1 (555) ARABIC</li>
+                            <li>Address: Online Global Campus</li>
+                        </ul>
+                    `);
+                    break;
+                default:
+                    html = renderHome();
+            }
+            appContainer.innerHTML = html;
+        }
+
+        // Initial render on page load
+        document.addEventListener('DOMContentLoaded', renderApp);
+    </script>
+</body>
+</html>
